@@ -624,6 +624,30 @@ textarea.field-input::placeholder{color:rgba(246,245,242,.32)}
 }
 .cfc-reset-link:hover,.cfc-reset-link:focus-visible{color:var(--gold)}
 
+/* ── the move to the new address (see app.js) ── */
+.move-note{
+  width:calc(100% - 24px);
+  max-width:456px;
+  margin:12px auto;
+  padding:16px;
+  border:1.2px solid var(--input-border-gold);
+  border-radius:2px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--off-instruct);
+}
+/* details.html has a Reset link fixed in the top corner. */
+body:has(.cfc-reset-link) .move-note{margin-top:52px}
+.move-note p{margin:0}
+.move-note strong{font-weight:600;color:var(--off)}
+.move-note .link-secondary{align-self:flex-start;text-align:left}
+.move-note .inline-error{text-align:left}
+.move-note [hidden]{display:none}
+
 .done-check{
   width:44px;
   height:44px;

@@ -469,6 +469,51 @@ check((await remember({ sessionId: SESSION, name: huge })).status === 413, "reme
   check(formatReport("Counting games", [], 30) === "Counting games: no networks hit a limit in the last 30 days.", "report: an empty store says so plainly");
 }
 
+// ---- move-progress (the one-time move from the old address)
+{
+  const move = await load("move-progress");
+  const OLD = "https://conditionsforcuriosity.netlify.app";
+  const form = (state, headers = {}, raw) => move(new Request("https://www.conditionsforcuriosity.com/api/move-progress", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", origin: OLD, ...headers },
+    body: raw ?? new URLSearchParams({ state: typeof state === "string" ? state : JSON.stringify(state) }).toString(),
+  }));
+
+  const logged = [];
+  const real = { log: console.log, error: console.error, warn: console.warn };
+  console.log = console.error = console.warn = (...a) => logged.push(a);
+  const res = await form(yearOfState);
+  Object.assign(console, real);
+
+  const setCookie = res.headers.get("set-cookie") || "";
+  check(res.status === 303 && res.headers.get("location") === "/app/" && res.headers.get("cache-control") === "no-store",
+    "move-progress: a real state -> on to the app, with nothing in the address and nothing cached");
+  check(/^cfc_moved=[A-Za-z0-9_-]+; Path=\/app; Max-Age=600; SameSite=Lax; Secure$/.test(setCookie),
+    "move-progress: a ten-minute cookie of its own, so it can't overwrite the backup cookie");
+  check(same(JSON.parse(Buffer.from(setCookie.match(/^cfc_moved=([^;]+)/)[1], "base64url").toString()), yearOfState) && setCookie.length < 4000,
+    "move-progress: a year's state comes back exactly (non-ASCII names too) and fits");
+  check(logged.length === 0 && (await res.text()) === "", "move-progress: nothing is logged or echoed in the page");
+
+  check((await move(get())).status === 405, "move-progress: GET -> 405");
+  for (const [headers, what] of [
+    [{ origin: "https://evil.example" }, "another site"],
+    [{ origin: "https://www.conditionsforcuriosity.com" }, "the new address itself"],
+    [{ origin: "null" }, "a hidden origin"],
+    [{ origin: "" }, "no origin"],
+    [{ "content-type": "text/plain" }, "a non-form post"],
+  ]) {
+    const r = await form(yearOfState, headers);
+    check(r.status === 403 && !r.headers.get("set-cookie"), `move-progress: ${what} -> 403, no cookie`);
+  }
+  for (const bad of ["{not json", "null", "[]", { name: "no id" }, { sessionId: "nope" }]) {
+    const r = await form(bad);
+    check(r.status === 400 && !r.headers.get("set-cookie"), `move-progress: ${JSON.stringify(bad)} -> 400`);
+  }
+  const big = await form({ sessionId: SESSION, name: huge });
+  check(big.status === 413 && /still saved at the old address/.test(await big.text()), "move-progress: oversized state -> 413, saying the old copy is safe");
+  check((await form(null, {}, `state=${"a".repeat(20000)}`)).status === 413, "move-progress: an oversized body -> 413");
+}
+
 fs.rmSync(out, { recursive: true, force: true });
 console.log(failures ? `\n${failures} failed` : "\nAll passed");
 process.exit(failures ? 1 : 0);

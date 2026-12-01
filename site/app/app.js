@@ -76,9 +76,9 @@
   const BACKUP_COOKIE = "cfc_state";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  function readBackup() {
+  function readStateCookie(name) {
     try {
-      const m = document.cookie.match(/(?:^|;\s*)cfc_state=([^;]+)/);
+      const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
       if (!m) return null;
       const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -89,22 +89,27 @@
     }
   }
 
+  const readBackup = () => readStateCookie(BACKUP_COOKIE);
+
+  // askedQuestionIds only grows; a cookie keeps each id once (its most recent
+  // ask) so years of use still fit. Every reader either checks membership or
+  // takes the last 3, which this keeps.
+  function compactState(state) {
+    const ids = state.askedQuestionIds || [];
+    return Object.assign({}, state, { askedQuestionIds: ids.filter((id, i) => ids.lastIndexOf(id) === i) });
+  }
+
   // Fire-and-forget: a failed backup just means the previous one stays.
   // keepalive lets it finish even though most saves are followed at once
   // by a page change. Nothing is backed up until there's a name, since
   // there's nothing worth restoring before then.
   function backUp(state) {
     if (!state.name || !UUID.test(state.sessionId || "")) return;
-    // askedQuestionIds only grows; the cookie keeps each id once (its most
-    // recent ask) so years of use still fit in a cookie. Every reader either
-    // checks membership or takes the last 3, which this keeps.
-    const ids = state.askedQuestionIds || [];
-    const recent = ids.filter((id, i) => ids.lastIndexOf(id) === i);
     try {
       fetch("/api/remember-state", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.assign({}, state, { askedQuestionIds: recent })),
+        body: JSON.stringify(compactState(state)),
         keepalive: true,
       }).catch(() => {});
     } catch (e) {}
@@ -474,6 +479,8 @@
       try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(UNSENT_KEY);
+        localStorage.removeItem(LEFT_KEY);
+        localStorage.removeItem(ARRIVAL_KEY);
         sessionStorage.removeItem(SESSION_KEY);
       } catch (e) {}
       clearBackup(); // or index.html would just restore everything from it
@@ -536,16 +543,23 @@
   // Nothing is waiting almost every time, and then this makes no request. A
   // refusal that a retry can't fix (400) is dropped, since it would otherwise
   // retry forever; a rate limit, server error or lost connection stays for
-  // the next screen.
+  // the next screen. While a pass is running, another caller (the move, below)
+  // waits on it instead of sending the same notes twice.
+  let resending = null;
   function resendUnsentCircleBacks() {
-    Object.entries(readUnsent()).forEach(([key, body]) => {
+    if (resending) return resending;
+    const sends = Object.entries(readUnsent()).map(([key, body]) =>
       postJSON("/api/submit-circleback", body)
         .then(() => forgetUnsent(key))
         .catch((e) => {
           console.error("resending a circle-back failed:", e);
           if (e.status === 400) forgetUnsent(key);
-        });
+        })
+    );
+    resending = Promise.all(sends).then(() => {
+      resending = null;
     });
+    return resending;
   }
 
   /* Fires once, when a week's three are all asked: the final pick order
@@ -673,6 +687,174 @@
     }
   }
 
+  /* ── moving to the new address ──
+     Saved progress belongs to one web address, so a family using the old one
+     would look brand new at the new one. Instead of redirecting the old app,
+     it shows a note with a "Move my progress" button. The tap posts the
+     progress to the new address (/api/move-progress), which hands it back as
+     a short-lived cookie; acceptMovedProgress() takes it from there. It
+     travels in the body of the request, never in a web address, and the old
+     copy stays where it is. */
+  const OLD_ORIGIN = "https://conditionsforcuriosity.netlify.app";
+  const NEW_ORIGIN = "https://www.conditionsforcuriosity.com";
+  const MOVED_COOKIE = "cfc_moved"; // set by move-progress.mjs
+  const LEFT_KEY = "cfc_left_for_new_address"; // old address: they tapped Move
+  const ARRIVAL_KEY = "cfc_arrival"; // new address: what to tell them
+  const MAX_MOVE_BYTES = 2800; // the same cap as move-progress.mjs
+
+  const onOldAddress = () => location.origin === OLD_ORIGIN;
+  const onNewAddress = () => location.origin === NEW_ORIGIN;
+
+  // Opened from a home-screen icon. Its saved data can be separate from the
+  // browser's, and the move isn't tested there yet, so it offers nothing.
+  function isInstalledApp() {
+    return Boolean(
+      (global.navigator && global.navigator.standalone) ||
+        (global.matchMedia && global.matchMedia("(display-mode: standalone)").matches)
+    );
+  }
+
+  function readItem(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readStored() {
+    try {
+      return JSON.parse(readItem(STORAGE_KEY));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* A setup already at this address wins, whether it's in localStorage or only
+     in the backup cookie. That's why the moved copy arrives under its own
+     cookie name: it can't overwrite either one before this has looked. A
+     blank visit (a session id and no name) doesn't count as a setup. */
+  function acceptMovedProgress() {
+    if (!(document.cookie || "").includes(`${MOVED_COOKIE}=`)) return;
+    const moved = readStateCookie(MOVED_COOKIE);
+    document.cookie = `${MOVED_COOKIE}=; Path=/app; Max-Age=0; SameSite=Lax; Secure`;
+    if (!moved || !moved.name) return; // damaged or empty: drop it
+    const named = (s) => (s && s.name ? s : null);
+    const existing = named(readStored()) || named(readBackup());
+    save(existing || moved);
+    try {
+      // The same session id means this family already moved and tapped again.
+      localStorage.setItem(ARRIVAL_KEY, existing && existing.sessionId !== moved.sessionId ? "kept" : "moved");
+    } catch (e) {}
+  }
+
+  /* Sends any waiting notes from here first: they stay at this address, so
+     leaving with one unsent would strand it. Resolves to "" once the form is
+     on its way, or to a sentence saying why it didn't go. */
+  async function moveProgress() {
+    await resendUnsentCircleBacks();
+    if (Object.keys(readUnsent()).length) {
+      return "A note from one of your nights hasn't reached us yet, so nothing was moved. Try again later. You can keep using the app here.";
+    }
+    const state = load();
+    if (!state.name) return "There's no saved progress here to move.";
+    const json = JSON.stringify(compactState(state));
+    if (new TextEncoder().encode(json).length > MAX_MOVE_BYTES) {
+      return "Your progress is too big to move this way. Keep using the app here, and email conditionsforcuriosity@gmail.com so I can help.";
+    }
+    try {
+      localStorage.setItem(LEFT_KEY, "1");
+    } catch (e) {}
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = `${NEW_ORIGIN}/api/move-progress`;
+    const field = document.createElement("input");
+    field.type = "hidden";
+    field.name = "state";
+    field.value = json;
+    form.appendChild(field);
+    document.body.appendChild(form);
+    form.submit();
+    return "";
+  }
+
+  // The button, and its one line saying why nothing moved.
+  function wireMoveButton(button, errorEl) {
+    const label = button.textContent;
+    const ready = () => {
+      button.disabled = false;
+      button.textContent = label;
+    };
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Moving…";
+      errorEl.hidden = true;
+      const problem = await moveProgress();
+      if (!problem) return; // the browser is leaving for the new address
+      ready();
+      errorEl.textContent = problem;
+      errorEl.hidden = false;
+    });
+    // Coming back with the Back button can restore the page mid-"Moving…".
+    if (global.addEventListener) global.addEventListener("pageshow", ready);
+  }
+
+  /* Which note, if any, belongs on a resting screen right now. */
+  function moveNoteKind() {
+    if (isInstalledApp()) return null;
+    if (onOldAddress()) {
+      if (!load().name) return "newAddress";
+      return readItem(LEFT_KEY) ? "left" : "offer";
+    }
+    if (onNewAddress()) {
+      const arrival = readItem(ARRIVAL_KEY);
+      if (arrival) return arrival === "kept" ? "kept" : "moved";
+      if (!load().name && /details\.html$/.test(location.pathname)) return "bring";
+    }
+    return null;
+  }
+
+  const NEW_APP = `${NEW_ORIGIN}/app/`;
+  const MOVE_NOTES = {
+    offer: `<p><strong>We have a new address.</strong> Tap to take your progress with you.</p>
+      <button type="button" class="btn-primary" data-move>Move my progress</button>`,
+    left: `<p><strong>You tapped to move to our new address.</strong> Nights you log here won't show up there.</p>
+      <a class="btn-primary" href="${NEW_APP}">Open the new app</a>
+      <button type="button" class="link-secondary" data-move>Didn't work? Try moving again</button>`,
+    newAddress: `<p><strong>We have a new address.</strong></p>
+      <a class="link-secondary" href="${NEW_APP}">Open the new app</a>`,
+    moved: `<p role="status"><strong>Your progress is here.</strong> Our new address is www.conditionsforcuriosity.com/app. Save it and use it from now on.</p>
+      <button type="button" class="link-secondary" data-dismiss>Got it</button>`,
+    kept: `<p role="status"><strong>This browser already had a setup here, so we kept it.</strong> The progress from the old address wasn't added. Use this address from now on.</p>
+      <button type="button" class="link-secondary" data-dismiss>Got it</button>`,
+    bring: `<p>Used the app before?</p>
+      <a class="link-secondary" href="${OLD_ORIGIN}/app/move.html">Bring your progress</a>`,
+  };
+
+  // Added above the screen, not inside it: several screens replace their own
+  // contents after loading.
+  function showMoveNote({ onlyAfterMove = false } = {}) {
+    if (!document.body || document.getElementById("cfc-move-note")) return;
+    const kind = moveNoteKind();
+    if (!kind || (onlyAfterMove && kind !== "left")) return;
+    const note = document.createElement("aside");
+    note.id = "cfc-move-note";
+    note.className = "move-note";
+    note.innerHTML = `${MOVE_NOTES[kind]}<p class="inline-error" role="alert" hidden></p>`;
+    document.body.insertBefore(note, document.body.firstChild);
+    const move = note.querySelector("[data-move]");
+    if (move) wireMoveButton(move, note.querySelector(".inline-error"));
+    const dismiss = note.querySelector("[data-dismiss]");
+    if (dismiss) {
+      dismiss.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(ARRIVAL_KEY);
+        } catch (e) {}
+        note.remove();
+      });
+    }
+  }
+
   global.CFC = {
     escapeHtml,
     renderLoadError,
@@ -704,12 +886,25 @@
     nextEventStart,
     nextSundayNoon,
     wireCalendarButtons,
+    moveNoteKind,
+    showMoveNote,
+    moveProgress,
+    wireMoveButton,
+    onOldAddress,
+    isInstalledApp,
   };
+
+  // First, so every screen sees the moved progress.
+  acceptMovedProgress();
 
   // Scoped to details.html only — see wireResetLink above for why. Checked
   // by pathname rather than a per-screen call so every screen still just
   // loads the same app.js with nothing extra to remember.
   if (/details\.html$/.test(location.pathname)) wireResetLink();
+
+  // Resting screens only: never on the question, answer or circle-back
+  // screens, mid-conversation with a kid. open.js calls this itself.
+  if (/(complete|done|pick|details)\.html$/.test(location.pathname)) showMoveNote();
 
   // Not on the circle-back screen itself: its own Save and "Try again" are
   // already handling whatever's there, and two sends would write two rows.

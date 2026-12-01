@@ -279,6 +279,154 @@ const base = { sessionId: SESSION, episode5: true, name: "Priya", ageBand: "3-4"
   check(sends().length === 3, "unsent: each attempt is one request");
 }
 
+// ---- moving to the new address (one tap, a copy, nothing in a web address)
+const OLD = "https://conditionsforcuriosity.netlify.app";
+const NEW = "https://www.conditionsforcuriosity.com";
+
+// A fake browser at a given address, with a cookie jar that behaves like one
+// (writing one cookie leaves the others) and enough DOM to see a form post.
+function bootAt(origin, { stored = null, cookies = {}, local = {}, page = "complete.html", standalone = false, circleBackOk = true } = {}) {
+  const store = new Map(Object.entries(local));
+  if (stored) store.set("cfc_app_state", JSON.stringify(stored));
+  const jar = new Map(Object.entries(cookies));
+  const calls = [];
+  const posted = [];
+  const element = () => ({
+    children: [],
+    appendChild(child) { this.children.push(child); },
+    submit() { posted.push({ method: this.method, action: this.action, fields: this.children.map((c) => ({ type: c.type, name: c.name, value: c.value })) }); },
+  });
+  const win = {
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    document: {
+      get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join("; "); },
+      set cookie(line) {
+        const [pair] = line.split(";");
+        const at = pair.indexOf("=");
+        if (/Max-Age=0/.test(line)) jar.delete(pair.slice(0, at));
+        else jar.set(pair.slice(0, at), pair.slice(at + 1));
+      },
+      body: null,
+      getElementById: () => null,
+      createElement: element,
+    },
+    location: { origin, pathname: `/app/${page}`, href: "", replace() {} },
+    matchMedia: () => ({ matches: standalone }),
+    fetch: async (url, init = {}) => {
+      calls.push({ url, body: init.body ? JSON.parse(init.body) : null });
+      const ok = url === "/api/submit-circleback" ? circleBackOk : true;
+      return { ok, status: ok ? 200 : 502, headers: { get: () => null }, json: async () => ({ ok }) };
+    },
+    crypto: globalThis.crypto, atob, btoa, TextDecoder, TextEncoder, Uint8Array,
+    AbortController, setTimeout, clearTimeout, console, URL, Blob,
+  };
+  win.window = win;
+  vm.createContext(win);
+  vm.runInContext(APP_JS, win);
+  // The form is attached to the page body just before it's sent.
+  win.document.body = element();
+  const read = (k) => (store.has(k) ? store.get(k) : null);
+  return { CFC: win.CFC, calls, posted, jar, read, stored: () => JSON.parse(read("cfc_app_state") || "null") };
+}
+const asCookie = (state) => Buffer.from(JSON.stringify(state)).toString("base64url");
+const OTHER = "11111111-2222-4333-8444-555555555555";
+const family = { ...base, email: "p@example.com", askedQuestionIds: [4, 5, 4], weeklyPick: { questionIds: [1, 2, 3], askedIds: [1], pickedAt: "t0" } };
+const quietly = async (fn) => {
+  const real = console.error;
+  console.error = () => {};
+  try { return await fn(); } finally { console.error = real; }
+};
+
+{
+  const app = bootAt(OLD, { stored: family });
+  check(app.CFC.moveNoteKind() === "offer", "move: the old address offers it to a family with progress");
+  const problem = await app.CFC.moveProgress();
+  const form = app.posted[0];
+  check(problem === "" && app.posted.length === 1 && form.method === "POST" && form.action === `${NEW}/api/move-progress`,
+    "move: a tap posts one form to the new address, with nothing added to the web address");
+  const sent = JSON.parse(form.fields[0].value);
+  check(form.fields.length === 1 && form.fields[0].type === "hidden" && form.fields[0].name === "state" && sent.sessionId === SESSION && sent.name === "Priya" && same(sent.askedQuestionIds, [5, 4]) && same(sent.weeklyPick, family.weeklyPick),
+    "move: the progress travels in one hidden field, with the same session id and week");
+  check(same(app.stored(), family), "move: the old copy stays as it was");
+  check(app.CFC.moveNoteKind() === "left", "move: afterwards the old address points to the new one and offers a retry");
+}
+{
+  // A phone where Safari wiped localStorage at the old address.
+  const app = bootAt(OLD, { cookies: { cfc_state: asCookie(family) } });
+  await app.CFC.moveProgress();
+  check(JSON.parse(app.posted[0].fields[0].value).sessionId === SESSION, "move: progress that only survived in the backup cookie moves too");
+}
+{
+  const note = JSON.stringify({ "t0:1": { sessionId: SESSION, note: "she asked why" } });
+  await quietly(async () => {
+    const app = bootAt(OLD, { stored: family, local: { cfc_unsent_circlebacks: note }, circleBackOk: false });
+    const problem = await app.CFC.moveProgress();
+    check(/hasn't reached us/.test(problem) && app.posted.length === 0 && app.read("cfc_unsent_circlebacks") === note && app.CFC.moveNoteKind() === "offer",
+      "move: a note that can't be delivered stops the move, and nothing changes");
+  });
+  const app = bootAt(OLD, { stored: family, local: { cfc_unsent_circlebacks: note } });
+  await app.CFC.moveProgress();
+  check(app.calls.filter((c) => c.url === "/api/submit-circleback").length === 1 && app.posted.length === 1 && app.read("cfc_unsent_circlebacks") === null,
+    "move: a waiting note is delivered once, before leaving, even with the screen's own resend under way");
+  check(!app.posted[0].fields[0].value.includes("she asked why"), "move: the note itself isn't part of what moves");
+}
+{
+  const app = bootAt(OLD, { stored: { ...family, name: "x".repeat(2900) } });
+  check(/too big/.test(await app.CFC.moveProgress()) && app.posted.length === 0 && app.CFC.moveNoteKind() === "offer", "move: progress over the size cap stays put, with a reason");
+}
+{
+  const app = bootAt(OLD, { stored: { sessionId: SESSION } });
+  check(app.CFC.moveNoteKind() === "newAddress" && /no saved progress/.test(await app.CFC.moveProgress()) && app.posted.length === 0,
+    "move: with nothing saved there's only a link to the new address");
+}
+check(bootAt(OLD, { stored: family, standalone: true }).CFC.moveNoteKind() === null, "move: a home-screen install is left as it is");
+check(bootAt("http://localhost:8888", { stored: family }).CFC.moveNoteKind() === null, "move: no note on any other address (local or preview)");
+
+// Arriving at the new address with the cookie move-progress.mjs set.
+{
+  const app = bootAt(NEW, { cookies: { cfc_moved: asCookie(family) }, page: "index.html" });
+  check(app.stored().sessionId === SESSION && app.CFC.resumeUrl(app.CFC.load()) === "complete.html", "arrive: a new browser takes the moved progress and lands on its week");
+  check(!app.jar.has("cfc_moved") && app.CFC.moveNoteKind() === "moved", "arrive: the one-time cookie is cleared and the screen confirms the new address");
+  check(app.calls.some((c) => c.url === "/api/remember-state" && c.body.sessionId === SESSION), "arrive: the backup cookie is made at the new address");
+}
+{
+  const app = bootAt(NEW, { stored: { sessionId: OTHER }, cookies: { cfc_moved: asCookie(family) } });
+  check(app.stored().sessionId === SESSION, "arrive: an earlier blank visit doesn't block the move");
+}
+{
+  const here = { ...base, sessionId: OTHER, name: "Priya at new" };
+  const app = bootAt(NEW, { stored: here, cookies: { cfc_moved: asCookie(family) } });
+  check(same(app.stored(), here) && app.CFC.moveNoteKind() === "kept", "arrive: a setup already here wins, and the screen says so");
+  const wiped = bootAt(NEW, { cookies: { cfc_state: asCookie(here), cfc_moved: asCookie(family) } });
+  check(wiped.stored().sessionId === OTHER && wiped.CFC.moveNoteKind() === "kept", "arrive: a setup that survives only in the backup cookie wins too");
+}
+{
+  const further = { ...family, askedQuestionIds: [5, 4, 2], weeklyPick: { ...family.weeklyPick, askedIds: [1, 2] } };
+  const app = bootAt(NEW, { stored: further, cookies: { cfc_moved: asCookie(family) } });
+  check(same(app.stored(), further) && app.CFC.moveNoteKind() === "moved", "arrive: tapping again never rolls back nights logged here, and isn't called a conflict");
+}
+{
+  const app = bootAt(NEW, { stored: { sessionId: OTHER }, cookies: { cfc_moved: "bm90LWpzb24" } });
+  check(app.stored().sessionId === OTHER && !app.jar.has("cfc_moved") && app.read("cfc_arrival") === null, "arrive: a damaged cookie is dropped and changes nothing");
+}
+check(bootAt(NEW, { page: "details.html" }).CFC.moveNoteKind() === "bring", "arrive: a blank start screen offers to bring progress over");
+check(bootAt(NEW, { stored: family, page: "details.html" }).CFC.moveNoteKind() === null, "arrive: no offer once there's a setup here");
+{
+  const redirects = fs.readFileSync(path.join(root, "site/_redirects"), "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("#"));
+  const rules = redirects.map((l) => l.trim().split(/\s+/));
+  check(rules.length === 8 && rules.every(([from, to, status]) => from.startsWith(`${OLD}/`) && to.startsWith(`${NEW}/`) && status === "302!" && !/\*|:splat|\/app|\/api/.test(from)),
+    "redirects: only the old address's public pages, temporary, never the app or the functions");
+  const headers = fs.readFileSync(path.join(root, "site/_headers"), "utf8");
+  check(headers.includes(`form-action 'self' ${NEW};`), "csp: the app may post its form to the new address and nowhere else new");
+  const quiet = APP_JS.match(/if \(\/\(([a-z|]+)\)\\\.html\$\/\.test\(location\.pathname\)\) showMoveNote\(\);/);
+  check(quiet && same(quiet[1].split("|"), ["complete", "done", "pick", "details"]), "move: the note stays off the question, answer and circle-back screens");
+}
+
 // ---- no inline scripts in the app, so the Content-Security-Policy can forbid them
 {
   const dir = path.join(root, "site/app");
@@ -287,7 +435,7 @@ const base = { sessionId: SESSION, episode5: true, name: "Priya", ageBand: "3-4"
     const html = fs.readFileSync(path.join(dir, f), "utf8");
     return /<script(?![^>]*\ssrc=)[^>]*>/i.test(html) || /<[^>]+\son[a-z]+\s*=/i.test(html);
   });
-  check(pages.length === 11 && bad.length === 0, `csp: no app page has an inline script or inline handler${bad.length ? `: ${bad.join(", ")}` : ""}`);
+  check(pages.length === 12 && bad.length === 0, `csp: no app page has an inline script or inline handler${bad.length ? `: ${bad.join(", ")}` : ""}`);
   const missing = pages.filter((f) => {
     const srcs = [...fs.readFileSync(path.join(dir, f), "utf8").matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]);
     return srcs.some((s) => !fs.existsSync(path.join(dir, s)));

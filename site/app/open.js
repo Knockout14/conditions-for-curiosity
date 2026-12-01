@@ -20,6 +20,7 @@ if (CFC.resumeUrl(state) !== "complete.html") {
 
     if (!next) {
       CFC.maybeSubmitWeekSummary(state, questions);
+      CFC.showMoveNote();
       screen.innerHTML = `
         <p class="eyebrow">All caught up</p>
         <div class="center-stack">
@@ -50,6 +51,9 @@ if (CFC.resumeUrl(state) !== "complete.html") {
     }
 
     CFC.saveCurrentQuestion({ question: next.question, index: next.index });
+    // An old calendar link lands here. A family that already tapped Move is
+    // pointed to the new address before starting a night at the old one.
+    CFC.showMoveNote({ onlyAfterMove: true });
 
     screen.innerHTML = `
       <p class="eyebrow">Conditions for Curiosity</p>

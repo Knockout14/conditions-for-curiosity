@@ -1,0 +1,15 @@
+# The old address's public pages go to the new one.
+#
+# Never add /app/* or a catch-all here. The app's saved progress belongs to the
+# old address, so redirecting it would make families look brand new, and the
+# app moves them itself (see "moving to the new address" in app/app.js).
+#
+# 302 (temporary) until this is checked live: browsers can remember a 301.
+https://conditionsforcuriosity.netlify.app/             https://www.conditionsforcuriosity.com/              302!
+https://conditionsforcuriosity.netlify.app/index.html   https://www.conditionsforcuriosity.com/              302!
+https://conditionsforcuriosity.netlify.app/model        https://www.conditionsforcuriosity.com/model.html    302!
+https://conditionsforcuriosity.netlify.app/model.html   https://www.conditionsforcuriosity.com/model.html    302!
+https://conditionsforcuriosity.netlify.app/privacy      https://www.conditionsforcuriosity.com/privacy.html  302!
+https://conditionsforcuriosity.netlify.app/privacy.html https://www.conditionsforcuriosity.com/privacy.html  302!
+https://conditionsforcuriosity.netlify.app/terms        https://www.conditionsforcuriosity.com/terms.html    302!
+https://conditionsforcuriosity.netlify.app/terms.html   https://www.conditionsforcuriosity.com/terms.html    302!
