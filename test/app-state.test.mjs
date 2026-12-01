@@ -427,6 +427,21 @@ check(bootAt(NEW, { stored: family, page: "details.html" }).CFC.moveNoteKind() =
   check(quiet && same(quiet[1].split("|"), ["complete", "done", "pick", "details"]), "move: the note stays off the question, answer and circle-back screens");
 }
 
+// ---- search and link-preview addresses name the new address
+{
+  const read = (f) => fs.readFileSync(path.join(root, "site", f), "utf8");
+  const NEW_SITE = "https://www.conditionsforcuriosity.com";
+  const canonical = { "index.html": "/", "model.html": "/model.html", "privacy.html": "/privacy.html", "terms.html": "/terms.html" };
+  const wrong = Object.entries(canonical).filter(([f, p]) => !read(f).includes(`<link rel="canonical" href="${NEW_SITE}${p}">`));
+  check(wrong.length === 0, `addresses: each public page's canonical tag is its new address${wrong.length ? `: ${wrong[0][0]}` : ""}`);
+  const stale = [...Object.keys(canonical), "app/guide.html"].filter((f) =>
+    (read(f).match(/<(?:link rel="canonical"|meta (?:property="og:(?:url|image)"|name="twitter:image"))[^>]*>/g) || []).some((tag) => !tag.includes(`"${NEW_SITE}/`)));
+  check(stale.length === 0, `addresses: every preview tag uses the new address${stale.length ? `: ${stale.join(", ")}` : ""}`);
+  const listed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  check(same(listed, Object.values(canonical).map((p) => `${NEW_SITE}${p}`)), "addresses: the sitemap lists exactly the public pages, at their canonical addresses");
+  check(read("robots.txt").includes(`Sitemap: ${NEW_SITE}/sitemap.xml`), "addresses: robots.txt points to the new sitemap");
+}
+
 // ---- no inline scripts in the app, so the Content-Security-Policy can forbid them
 {
   const dir = path.join(root, "site/app");
