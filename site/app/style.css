@@ -652,7 +652,7 @@ textarea.field-input::placeholder{color:rgba(246,245,242,.32)}
 .guide-body strong,.guide-fb strong{font-weight:600;color:var(--off)}
 .guide-strong{color:var(--off)}
 .guide-label{
-  font-size:11px;
+  font-size:12.5px;
   font-weight:600;
   letter-spacing:.1em;
   text-transform:uppercase;
