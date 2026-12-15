@@ -431,7 +431,7 @@ check(bootAt(NEW, { stored: family, page: "details.html" }).CFC.moveNoteKind() =
 {
   const read = (f) => fs.readFileSync(path.join(root, "site", f), "utf8");
   const NEW_SITE = "https://www.conditionsforcuriosity.com";
-  const canonical = { "index.html": "/", "model.html": "/model.html", "privacy.html": "/privacy.html", "terms.html": "/terms.html" };
+  const canonical = { "index.html": "/", "model.html": "/model", "privacy.html": "/privacy", "terms.html": "/terms" };
   const wrong = Object.entries(canonical).filter(([f, p]) => !read(f).includes(`<link rel="canonical" href="${NEW_SITE}${p}">`));
   check(wrong.length === 0, `addresses: each public page's canonical tag is its new address${wrong.length ? `: ${wrong[0][0]}` : ""}`);
   const stale = [...Object.keys(canonical), "app/guide.html"].filter((f) =>
