@@ -58,14 +58,14 @@
     ".cfc-cc button.cfc-cc-accept:hover{background:#FDD284;border-color:#FDD284}" +
     ".cfc-cc button:focus-visible{outline:2px solid #EDC160;outline-offset:2px}" +
     "@media (max-width:480px){.cfc-cc{flex-direction:column;align-items:stretch;" +
-    "padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:10px}" +
+    "padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:8px}" +
     // `.cfc-cc p{flex:1 1 280px}` sets a 280px *width* basis for the row
     // layout above — harmless there, but flex-basis controls the main axis,
     // and flipping to flex-direction:column makes that axis vertical. Left
     // unset here, the paragraph was being told to claim up to 280px of
     // *height* on a phone, which is the actual banner-too-tall bug.
     ".cfc-cc p{flex-basis:auto}" +
-    ".cfc-cc-actions{justify-content:stretch}.cfc-cc button{flex:1}}";
+    ".cfc-cc-actions{justify-content:stretch}.cfc-cc button{flex:1;padding:8px 14px}}";
 
   function ensureStyle() {
     if (document.getElementById("cfc-cc-style")) return;
@@ -75,9 +75,29 @@
     document.head.appendChild(style);
   }
 
+  // WCAG 2.4.11 (Focus Not Obscured): the banner is fixed to the bottom of
+  // the screen, so without this a keyboard user can tab onto a link that sits
+  // entirely under it. Reserving the banner's height as scroll padding makes
+  // the browser scroll focused elements into view above it, and the body
+  // padding keeps the page's last lines reachable. Cleared when it closes.
+  function reserveSpace() {
+    var el = document.getElementById("cfc-cc-banner");
+    var root = document.documentElement;
+    if (!el) {
+      root.style.scrollPaddingBottom = "";
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    var h = Math.ceil(el.getBoundingClientRect().height);
+    root.style.scrollPaddingBottom = h + 16 + "px";
+    document.body.style.paddingBottom = h + "px";
+  }
+
   function removeBanner() {
     var el = document.getElementById("cfc-cc-banner");
     if (el) el.remove();
+    reserveSpace();
+    window.removeEventListener("resize", reserveSpace);
   }
 
   function showBanner() {
@@ -96,6 +116,8 @@
       '<button type="button" class="cfc-cc-accept">Accept</button>' +
       "</div>";
     document.body.appendChild(el);
+    reserveSpace();
+    window.addEventListener("resize", reserveSpace);
     el.querySelector(".cfc-cc-accept").addEventListener("click", function () {
       setConsent("granted");
       loadGA();

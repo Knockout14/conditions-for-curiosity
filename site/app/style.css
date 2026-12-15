@@ -58,9 +58,9 @@ a:hover{color:var(--warm)}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .eyebrow{
-  font-size:11px;
+  font-size:13px;
   font-weight:600;
-  letter-spacing:.24em;
+  letter-spacing:.18em;
   text-transform:uppercase;
   color:var(--gold);
   /* Explicit rather than left to the UA default: six screens use this on
@@ -211,13 +211,13 @@ a:hover{color:var(--warm)}
   justify-content:space-between;
 }
 .field-label{
-  font-size:11.5px;
+  font-size:13px;
   font-weight:600;
   letter-spacing:.08em;
   text-transform:uppercase;
   color:var(--off-mute);
 }
-.field-optional{font-size:11px;color:var(--off-instruct)}
+.field-optional{font-size:12.5px;color:var(--off-instruct)}
 
 .field-input{
   width:100%;
@@ -725,7 +725,7 @@ textarea.field-input::placeholder{color:rgba(246,245,242,.32)}
    long scroll and none of this applies. */
 .guide-progress{display:none}
 .guide.is-stepping .guide-progress{display:block;margin:0 0 28px}
-.guide-step-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--off-instruct);margin:0 0 8px}
+.guide-step-label{font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--off-instruct);margin:0 0 8px}
 .guide-bar{height:1px;background:var(--line)}
 .guide-bar span{display:block;height:1px;width:0;background:var(--gold)}
 .guide.is-stepping .guide-section{padding:0;border-bottom:none;flex:1;display:flex;flex-direction:column}
@@ -749,3 +749,9 @@ textarea.field-input::placeholder{color:rgba(246,245,242,.32)}
 @media (prefers-reduced-motion:reduce){
   @view-transition{navigation:none}
 }
+
+/* Design review 2026-12-15, item 15: a way back to the home page from the
+   app start and the guide, worded like the model page's back link. */
+.app-home{margin:0;padding:14px 28px 0;font-size:14px;line-height:1.4}
+.app-home a{display:inline-block;padding:4px 0;color:var(--off-faint);text-decoration:none;border-bottom:1px solid rgba(246,245,242,.25)}
+.app-home a:hover{color:var(--gold)}
