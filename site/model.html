@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Curiosity Sphere: Conditions for Curiosity</title>
 <meta name="description" content="A working model of curiosity as shape, not score. Drag it, rotate it, and watch what happens when you stop caring about something.">
-<link rel="canonical" href="https://www.conditionsforcuriosity.com/model.html">
+<link rel="canonical" href="https://www.conditionsforcuriosity.com/model">
 
 <meta property="og:title" content="The Curiosity Sphere">
 <meta property="og:description" content="Every question you could be curious about points in a direction. This is a drawing of what that looks like. Drag it around.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.conditionsforcuriosity.com/model.html">
+<meta property="og:url" content="https://www.conditionsforcuriosity.com/model">
 <meta property="og:image" content="https://www.conditionsforcuriosity.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Curiosity Sphere">
@@ -116,8 +116,8 @@
   }
   .staterow > button.pick:hover{border-color:var(--ink)}
   .staterow > button.pick[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .staterow > button.pick span{display:block;font-size:9.5px;color:var(--ink-soft);margin-top:2px}
-  .staterow > button.pick[aria-pressed="true"] span{color:rgba(246,245,242,.55)}
+  .staterow > button.pick span{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px}
+  .staterow > button.pick[aria-pressed="true"] span{color:var(--paper);opacity:.8}
   button.info{
     width:30px;flex:none;font-family:"Karla",sans-serif;font-size:12px;
     background:transparent;color:var(--ink-soft);border:1.2px solid var(--rule);
@@ -184,16 +184,19 @@
   .swatch{width:17px;height:0;border-top-width:2px;border-top-style:solid;flex:none}
   .swatch.dash{border-top-style:dashed}
   .swatch.fill{height:9px;border:none;border-radius:1px}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:10000;background:#EDC160;color:#050C16;padding:10px 14px;font:600 15px "Karla",sans-serif;border-radius:3px;text-decoration:none}.skip-link:focus{top:12px}
 </style>
 <script src="cookie-consent.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
 
   <header>
     <h1>Curiosity Sphere</h1>
     <div class="sub"><a class="backlink" href="/">← Conditions for Curiosity</a> &nbsp;·&nbsp; drag to rotate</div>
   </header>
+<main id="main">
 
   <details class="primer">
     <summary>New here? Start with this.</summary>
@@ -304,8 +307,9 @@
 
   <p class="nextline">Want more? <a href="https://open.spotify.com/episode/2aX0UyRYZUczw3F1YFmH7R?si=0e87d55740dc4204" target="_blank" rel="noopener">Start the podcast at episode one</a>, or <a href="/app/">try tonight's question</a> with your kid.</p>
 
+</main>
   <footer class="site-footer">
-    <p>Conditions for Curiosity: a show being built in public. <a href="index.html">Home</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a></p>
+    <p>Conditions for Curiosity: a show being built in public. <a href="index.html">Home</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a> · <!-- Wording approved by Kevin 2026-12-15 --><a href="https://www.kevinoneil.org/">Who's behind this: Kevin O'Neil</a></p>
   </footer>
 </div>
 

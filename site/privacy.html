@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy: Conditions for Curiosity</title>
 <meta name="description" content="What Conditions for Curiosity collects, why, and who sees it, for the podcast site and the companion app.">
-<link rel="canonical" href="https://www.conditionsforcuriosity.com/privacy.html">
+<link rel="canonical" href="https://www.conditionsforcuriosity.com/privacy">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -38,7 +38,7 @@ body{
 .bay{padding-left:var(--gutter);padding-right:clamp(24px,7vw,140px)}
 .inner{max-width:680px}
 
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:0 0 26px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 26px}
 h1{font-family:"Playfair Display",serif;font-weight:400;
   font-size:clamp(32px,4.4vw,48px);line-height:1.18;letter-spacing:-.01em;margin:0 0 14px}
 h2{font-family:"Playfair Display",serif;font-weight:500;font-size:22px;line-height:1.3;margin:0 0 14px;color:var(--gold)}
@@ -72,14 +72,17 @@ footer a::after{content:"";position:absolute;inset:-14px -2px}
   body{font-size:16px}
   .spine{left:var(--gutter)}
 }
+.skip-link{position:absolute;left:12px;top:-80px;z-index:10000;background:#EDC160;color:#050C16;padding:10px 14px;font:600 15px "Karla",sans-serif;border-radius:3px;text-decoration:none}.skip-link:focus{top:12px}
 </style>
 <script src="cookie-consent.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div class="spine" aria-hidden="true"></div>
 
 <div class="page">
+<main id="main">
 
   <section class="hero bay">
     <div class="inner">
@@ -180,9 +183,11 @@ footer a::after{content:"";position:absolute;inset:-14px -2px}
     </div>
   </section>
 
+</main>
+
   <footer class="bay">
     <div class="inner">
-      <p>Conditions for Curiosity: a show being built in public. <a href="/">Home</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/curiosityconditions/" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a></p>
+      <p>Conditions for Curiosity: a show being built in public. <a href="/">Home</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/curiosityconditions/" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a> · <!-- Wording approved by Kevin 2026-12-15 --><a href="https://www.kevinoneil.org/">Who's behind this: Kevin O'Neil</a></p>
     </div>
   </footer>
 

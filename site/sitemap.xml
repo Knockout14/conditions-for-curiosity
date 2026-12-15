@@ -6,17 +6,17 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.conditionsforcuriosity.com/model.html</loc>
+    <loc>https://www.conditionsforcuriosity.com/model</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.conditionsforcuriosity.com/privacy.html</loc>
+    <loc>https://www.conditionsforcuriosity.com/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://www.conditionsforcuriosity.com/terms.html</loc>
+    <loc>https://www.conditionsforcuriosity.com/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
