@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Conditions for Curiosity</title>
+<meta name="description" content="What Conditions for Curiosity collects, why, and who sees it, for the podcast site and the companion app.">
+<link rel="canonical" href="https://www.conditionsforcuriosity.com/privacy">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#050C16;
+  --navy-lift:#0A1523;
+  --gold:#EDC160;
+  --warm:#FDD284;
+  --off:#F6F5F2;
+  --off-mute:rgba(246,245,242,.62);
+  --off-faint:rgba(246,245,242,.52);
+  --gutter:100px;
+  --rule:rgba(237,193,96,.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--navy); color:var(--off);
+  font-family:"Karla",system-ui,sans-serif; font-weight:400;
+  font-size:17px; line-height:1.72; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.spine{position:fixed;top:0;bottom:0;left:var(--gutter);width:1px;background:var(--rule);z-index:2;pointer-events:none}
+.page{position:relative;z-index:3}
+.bay{padding-left:var(--gutter);padding-right:clamp(24px,7vw,140px)}
+.inner{max-width:680px}
+
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 26px}
+h1{font-family:"Playfair Display",serif;font-weight:400;
+  font-size:clamp(32px,4.4vw,48px);line-height:1.18;letter-spacing:-.01em;margin:0 0 14px}
+h2{font-family:"Playfair Display",serif;font-weight:500;font-size:22px;line-height:1.3;margin:0 0 14px;color:var(--gold)}
+p{margin:0 0 18px;color:var(--off-mute);max-width:62ch}
+p.lead{font-size:18px;color:var(--off);max-width:56ch}
+ul{margin:0 0 18px;padding-left:20px;color:var(--off-mute);max-width:60ch}
+li{margin-bottom:8px}
+strong{font-weight:600;color:var(--off)}
+a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+a:hover{color:var(--warm)}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.hero{padding-top:clamp(70px,10vh,120px);padding-bottom:8px}
+.updated{font-size:13px;color:var(--off-faint)}
+
+section{padding:clamp(44px,7vw,72px) 0;position:relative}
+section + section{border-top:1px solid rgba(246,245,242,.07)}
+
+.box{border:1px solid var(--rule);background:var(--navy-lift);padding:clamp(22px,3.6vw,32px);margin:0 0 18px}
+.box p:last-child{margin-bottom:0}
+
+footer{padding:52px 0 64px;border-top:1px solid rgba(246,245,242,.07)}
+footer p{font-size:13.5px;color:var(--off-faint);margin:0}
+footer a{color:var(--off-mute);text-decoration:none;border-bottom:1px solid var(--rule)}
+footer a:hover{color:var(--gold)}
+footer a{position:relative}
+footer a::after{content:"";position:absolute;inset:-14px -2px}
+
+@media (max-width:820px){
+  :root{--gutter:28px}
+  body{font-size:16px}
+  .spine{left:var(--gutter)}
+}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:10000;background:#EDC160;color:#050C16;padding:10px 14px;font:600 15px "Karla",sans-serif;border-radius:3px;text-decoration:none}.skip-link:focus{top:12px}
+</style>
+<script src="cookie-consent.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="spine" aria-hidden="true"></div>
+
+<div class="page">
+<main id="main">
+
+  <section class="hero bay">
+    <div class="inner">
+      <p class="eyebrow">Privacy</p>
+      <h1>What I collect, and why.</h1>
+      <p class="lead">Short version: I collect only what's needed to run the podcast newsletter, the companion app and Math at home coaching. I don't sell or share it. And the app never asks for your child's exact age, birthdate or name. That's on purpose.</p>
+      <p class="updated">Last updated: November 30, 2026.</p><!-- DRAFT 2026-12-16: set this to the publish date. -->
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>Who this is</h2>
+      <p>Conditions for Curiosity is a one-person project: I'm Kevin, I host the podcast, and I built the companion app myself. There's no company, no team with access to this data, and no third party I sell it to. If you have a question about any of this, email me directly: <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>The podcast site</h2>
+      <p>If you sign up for the newsletter, I collect your <strong>email address</strong>. Nothing else. That signup is handled by <a href="https://buttondown.email" target="_blank" rel="noopener">Buttondown</a>, a third-party email service; your address is stored on their servers, not mine, and their own <a href="https://buttondown.email/legal/privacy" target="_blank" rel="noopener">privacy policy</a> governs how they handle it. Right now that's a note about once a month: something I'm reading about curiosity in kids, one thing to try that night, and a standing ask for how the app's working for you. Now and then it may also mention paid coaching I offer for parents. The podcast, the app and the course stay free either way. It'll change shape again once season two is scripted. Every email has a one-click unsubscribe.</p>
+      <p>The Curiosity Sphere model (<a href="/model.html">/model.html</a>) collects nothing at all: it runs entirely in your browser and doesn't talk to any server.</p>
+      <p>This site can use <strong>Google Analytics</strong> to see which pages and episodes people are actually finding: standard, aggregate stuff such as page views, roughly where visitors come from, and what kind of device they're on. Nothing about you individually. Links from my portfolio site (kevinoneil.org) to this one carry a short tag in the address, like <code>?utm_source=kevinoneil.org</code>, so Analytics can count visits that came from there. The tag names the site, not you. It only runs if you click Accept on the banner the first time you visit. If you click Decline, or just ignore the banner, the Analytics script never loads at all, not even quietly in the background. You can change your answer any time from the "Cookie preferences" link in this footer. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's own privacy policy</a> governs how they handle what Analytics collects. This only runs on the podcast site. The app (everything under <code>/app</code>) has no analytics of any kind, on top of everything above.</p>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>The app</h2>
+      <p>The companion app is where most of the actual data collection happens, because it's built around real feedback from real families using it. Here's exactly what it collects and why:</p>
+      <ul>
+        <li><strong>Your first name</strong>: so I don't mix your feedback up with another family's.</li>
+        <li><strong>Your email, optional</strong>: only so I can follow up if something you share is worth asking about. Leave it blank and I have no way to reach you.</li>
+        <li><strong>Your child's age band</strong> (3–4, 5–6, or 7–8+): never an exact age or birthdate. This only shapes which questions the app offers.</li>
+        <li><strong>Your answers to a short comprehension check</strong> during onboarding, and <strong>which three questions you pick</strong> each week.</li>
+        <li><strong>Your own answer to each question</strong>, if you type or dictate one: only the text is saved, never a recording.</li>
+        <li><strong>Circle-back responses</strong>: whether your child asked a question back, and an optional note, written by you, on what they said.</li>
+        <li><strong>A random session ID</strong>, generated by your device, used to tell your submissions apart from another family's. It isn't tied to any account or login, because there isn't one.</li>
+      </ul>
+      <p><strong>Where it goes.</strong> When you finish a step, what's listed above goes to a private Google Sheet that only I can read. Two companies are involved: Netlify, which runs the app, and Google, which stores the sheet. I don't share it with anyone else.</p>
+      <p><strong>What stays on your device.</strong> Your progress (which screen you're on, which questions you've had) is saved on your own phone or computer. I never see it. A backup copy is kept in a cookie, used only by the app's pages, so Safari doesn't reset you after a week away. To set that cookie, the app's server hands your progress straight back to your browser without saving or logging it.</p>
+      <p><strong>Moving from the old address.</strong> If you used the app at conditionsforcuriosity.netlify.app and tap "Move my progress" there, your progress, including your name and email if you gave one, passes through the server the same way, without being saved or logged. The copy at the old address stays on your device.</p>
+      <p><strong>Limiting abuse.</strong> The app counts requests from each network per day. It stores a scrambled version of your network's address, never the address itself, and deletes the count the next day.</p>
+      <p><strong>How I use it.</strong> I read it by hand each week to see how the app is landing with families. I don't run ads, and I have no other use for your data.</p>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>Counting games (pilot)</h2>
+      <p>The counting games are a separate pilot, at their own web address, for a small group of families I've invited. They collect:</p>
+      <ul>
+        <li><strong>Your first name and, optionally, your email</strong>: same as the main app, and for the same reasons.</li>
+        <li><strong>Your child's age band</strong>: never an exact age or birthdate.</li>
+        <li><strong>A label for each child that you choose</strong>: initials, "older" or "younger," anything but their name. It only keeps two kids' nights from getting mixed up.</li>
+        <li><strong>What happened in the game</strong>: your answers to a few short multiple-choice questions, and what you choose to share in your own words. You can type it or dictate it with your phone's keyboard mic. Only the text is saved, never a recording.</li>
+        <li><strong>How long the short questions took you</strong>, so I can spot entries that were rushed or accidental.</li>
+        <li><strong>If you join with an invite:</strong> which invite your phone used, and the name on it.</li>
+      </ul>
+      <p>This goes to the same private spreadsheet as the main app. When you share at least a couple of sentences, I write a short note back to you myself, and it appears in the app the next time you open it.</p>
+      <p>Like the main app, the counting games keep your details and your child labels on your device, with a backup cookie so a browser clearing its storage doesn't reset you. If that happens, the app brings your past nights back from the spreadsheet: the child label, age band, game, and your answers to the short questions. Never what you wrote in your own words.</p>
+      <p><strong>Invites and your family's shared history.</strong> Each adult in a family gets their own invite link or code. When you open yours, I record that your phone joined your family through that invite, along with the name on it (like "Mom" or "Grandma"). Parents' phones see the family's nights and my notes on them, each marked with who logged it. Adults who see your child only now and then, like a babysitter, get a log-only invite: they can log nights and see their own, plus the labels you use for your children, but never your family's history. What anyone wrote in their own words is never shown back, on any phone. An invite can have an end date, or be switched off: that phone then stops working, but the nights logged on it stay part of your family's history. An invite link works for whoever has it, so please don't forward yours. If one gets around, tell me and I'll switch it off.</p>
+      <p><strong>How AI is and isn't involved.</strong> To help me write back, an AI model may read your share and draft ideas for me. That model runs on my own computer. Your words are not sent to any AI company, and nothing you share is used to train any AI. I rewrite or throw away every draft, and no note you receive is written by AI. If you'd rather no model read your words at all, tick the box when you start, or email me, and I'll write every note from scratch.</p>
+    </div>
+  </section>
+
+  <!-- DRAFT 2026-12-16 (design review item 9). Not published. Bracketed [CONFIRM] lines need Kevin's answer before launch. -->
+  <section class="bay">
+    <div class="inner">
+      <h2>Math at home coaching</h2>
+      <p>Math at home is paid coaching for parents, with sessions online or in person. It collects more than the app, because I'm working with your family directly. Here's what, and for how long:</p>
+      <ul>
+        <li><strong>To book:</strong> your name, your email, and what you tell me about your child, like their grade and what's been hard.</li>
+        <li><strong>Payment:</strong> handled by [CONFIRM: Relay or Stripe], the payment company I use. I see that you paid and how much, never your full card or account number.</li>
+        <li><strong>Work you share:</strong> homework, a quiz or a test, with your child's name covered first. Sent through your private upload link [CONFIRM: which service], or by text or email.</li>
+        <li><strong>My session notes:</strong> what we tried, what your child did, and what to try next.</li>
+        <li><strong>Recordings:</strong> only if you agree, and I ask each time. That includes the "You try it" recordings you send me. You can say no and still work with me.</li>
+      </ul>
+      <p><strong>How long I keep it.</strong> Recordings are deleted within 7 days unless you ask me to keep one, and never kept longer than 90 days. Notes and the work you share are kept for up to 90 days, so I can see your child's progress across sessions, then deleted. I may keep fully anonymized notes past that: takeaways and what I learned about my own coaching, with your name, your child's name and anything else that could identify your family removed.</p>
+      <p>I don't share any of it, and I never post or publish a recording or your child's work. Payment and booking details stay with the payment company under its own privacy policy.</p>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>About your child's information</h2>
+      <div class="box">
+        <p>The app is built and used by you, the parent or caregiver. Your child never opens it, creates anything in it, or submits anything to it directly. It is not directed at children, and I don't knowingly collect information directly from a child.</p>
+        <p>What I do collect about your child, from you:</p>
+        <ul>
+          <li>An age band (never an exact age, birthdate or name).</li>
+          <li>Whatever you choose to write in an optional circle-back note.</li>
+          <li>In the counting games, a label you choose for each child, and what you share about how the game went.</li>
+        </ul>
+        <p>That's a deliberate design choice, made before any of this was built. The app can do everything it needs to (match question difficulty) without ever turning your child into an identifiable record on my end.</p>
+        <p>Coaching is different: your child is in the session, and I see their work. That's why it's only ever booked by a parent or legal guardian, and why its notes and recordings have the time limits above.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>What I don't do</h2>
+      <ul>
+        <li>I don't sell your data, or your child's information, to anyone.</li>
+        <li>I don't share it with advertisers or data brokers.</li>
+        <li>The only analytics on the podcast site is Google Analytics, and it only runs if you click Accept on the banner. Neither app has analytics of any kind, and there are no ad pixels or third-party trackers anywhere.</li>
+        <li>I don't send what you share to any AI company, and I don't use it to train any AI.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>Your choices</h2>
+      <p>Email <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a> any time to ask what I have on file for your family, have it corrected, or have it deleted. For the app, the Reset link on the "One more thing" screen removes your on-device progress right away. So does clearing this site's cookies and storage in your browser settings. To have your submitted rows removed from the spreadsheet too, email me. For coaching, ask any time and I'll delete your notes, recordings and shared work before their time limit. For the newsletter, every email has an unsubscribe link that removes you from Buttondown directly.</p>
+    </div>
+  </section>
+
+  <section class="bay">
+    <div class="inner">
+      <h2>Changes to this policy</h2>
+      <p>If what I collect or how I use it changes, I'll update this page and the date at the top. For anything material, a new kind of data, a new place it goes, I'll say so plainly here rather than quietly editing the wording.</p>
+    </div>
+  </section>
+
+</main>
+
+  <footer class="bay">
+    <div class="inner">
+      <p>Conditions for Curiosity: a show being built in public. <a href="/">Home</a> · <a href="terms.html">Terms</a> · <a href="https://www.instagram.com/curiosityconditions/" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:conditionsforcuriosity@gmail.com">conditionsforcuriosity@gmail.com</a> · <!-- Wording approved by Kevin 2026-12-15 --><a href="https://www.kevinoneil.org/">Who's behind this: Kevin O'Neil</a></p>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
