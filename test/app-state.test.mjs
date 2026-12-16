@@ -419,8 +419,8 @@ check(bootAt(NEW, { stored: family, page: "details.html" }).CFC.moveNoteKind() =
 {
   const redirects = fs.readFileSync(path.join(root, "site/_redirects"), "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("#"));
   const rules = redirects.map((l) => l.trim().split(/\s+/));
-  check(rules.length === 8 && rules.every(([from, to, status]) => from.startsWith(`${OLD}/`) && to.startsWith(`${NEW}/`) && status === "302!" && !/\*|:splat|\/app|\/api/.test(from)),
-    "redirects: only the old address's public pages, temporary, never the app or the functions");
+  check(rules.length === 8 && rules.every(([from, to, status]) => from.startsWith(`${OLD}/`) && to.startsWith(`${NEW}/`) && status === "301!" && !/\*|:splat|\/app|\/api/.test(from)),
+    "redirects: only the old address's public pages, permanent, never the app or the functions");
   const headers = fs.readFileSync(path.join(root, "site/_headers"), "utf8");
   check(headers.includes(`form-action 'self' ${NEW};`), "csp: the app may post its form to the new address and nowhere else new");
   const quiet = APP_JS.match(/if \(\/\(([a-z|]+)\)\\\.html\$\/\.test\(location\.pathname\)\) showMoveNote\(\);/);

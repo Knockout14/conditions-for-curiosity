@@ -217,6 +217,7 @@
       <canvas id="cv" width="1200" height="900" tabindex="0" aria-label="Rotatable three-dimensional model of the curiosity sphere. Drag to rotate, or focus this and use the arrow keys."></canvas>
       <div class="readout" id="readout"></div>
       <div id="readout-sr" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="stage-sr" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
       <div class="stagenote">Infinite directions exist. Only your reach is drawn.</div>
     </div>
     </div>
@@ -662,6 +663,8 @@ function goto(key){
   morph=0; activeState=key;
   document.querySelectorAll(".staterow .pick").forEach(b=>
     b.setAttribute("aria-pressed", String(b.dataset.k===key)));
+  // Screen readers hear the pick; the score readout follows on its own.
+  document.getElementById("stage-sr").textContent = "Stage picked: "+STATES[key].label+".";
 }
 
 const statesEl=document.getElementById("states");
@@ -671,6 +674,8 @@ ORDER.forEach(k=>{
   const row=document.createElement("div"); row.className="staterow";
   const b=document.createElement("button"); b.className="pick"; b.dataset.k=k;
   b.innerHTML=STATES[k].label+"<span>"+STATES[k].note+"</span>";
+  // Read as "Wide open, a young kid", not run together as one word.
+  b.setAttribute("aria-label", STATES[k].label+", "+STATES[k].note);
   b.setAttribute("aria-pressed", String(k==="child"));
   b.addEventListener("click",()=>goto(k));
   const inf=document.createElement("button"); inf.className="info"; inf.textContent="?";
